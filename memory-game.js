@@ -2,6 +2,7 @@
 import { ShapeCard } from './shapecard.js';
 import { db } from './firebase.js';
 import { collection, addDoc, getDocs, serverTimestamp } from 'firebase/firestore';
+import { parseSize, cardsMatch } from "./utils.js";
 
 
 /**
@@ -163,7 +164,7 @@ class MemoryGame extends HTMLElement {
 
   _initFromSizeAttribute() {
     const sizeAttr = this.getAttribute('size') ?? '2x2';
-    const { rows, cols } = MemoryGame._parseSize(sizeAttr);
+    const { rows, cols } = parseSize(sizeAttr);
 
     if ((rows * cols) % 2 !== 0) {
       throw new Error(
@@ -244,9 +245,10 @@ class MemoryGame extends HTMLElement {
   async _checkPair() {
     const [first, second] = this._flippedCards;
 
-    const isMatch =
-      first.getAttribute('type') === second.getAttribute('type') &&
-      first.getAttribute('colour') === second.getAttribute('colour');
+    const isMatch = cardsMatch(
+      { type: first.getAttribute("type"), colour: first.getAttribute("colour") },
+      { type: second.getAttribute("type"), colour: second.getAttribute("colour") }
+    );
 
     if (isMatch) {
       first.dataset.matched = 'true';
